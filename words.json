@@ -1,0 +1,31 @@
+{
+ "id": "calendario-2027",
+ "what": "Vertical video of about 18 s for the page whose short address is cesio.es/hojas/2027 (it leads to cesio.es/hojas/calendario-2027): a red fridge door with a calendar of the whole year 2027 on one sheet. A town is written, its two local holidays fall on their days as two tomatoes, birthdays are written, and the sheet ends printed and hung on the fridge. The voice is calm.",
+ "beats": [
+  {
+   "picture": "the sheet of 2027 on a red door, with two tomatoes marked «?» on it",
+   "say": "¿Tu calendario de dos mil veintisiete trae los festivos de tu pueblo?",
+   "screen": "¿Tu calendario de 2027 trae los festivos de tu pueblo?"
+  },
+  {
+   "picture": "«Buñol» is written in the box of the page; the camera goes to August and one tomato falls on Wednesday 25 and the other on Thursday 26: «La Tomatina», «San Luis»",
+   "say": "En este escribes Buñol y salen sus dos festivos: la Tomatina y San Luis.",
+   "screen": "Tu pueblo o ciudad: Buñol (Valencia)"
+  },
+  {
+   "picture": "«Leo, 18 de agosto de 2020» and «Carmen, 7 de septiembre de 1947» are written; «Leo 7» and «Carmen 80» appear in yellow on their days",
+   "say": "Le añades los cumpleaños de tu familia.",
+   "screen": "Cumpleaños, uno en cada línea"
+  },
+  {
+   "picture": "the button «Imprimir» is pressed; the camera goes back and the red ground turns out to be a fridge, with the whole sheet hung on it",
+   "say": "Lo imprimes gratis, y a la nevera.",
+   "screen": "Imprimir"
+  },
+  {
+   "picture": "the whole fridge; on its upper door, the box and the address, large",
+   "say": "Haz el de tu pueblo en esta web.",
+   "screen": "¿Y el de tu pueblo? Hazlo gratis en cesio.es/hojas/2027"
+  }
+ ]
+}

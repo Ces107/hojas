@@ -1,0 +1,98 @@
+/* master: Paula Scher (letters as the drawing) · palette: black, white and one strong colour a sheet, from the covers of the control books · type: Barlow Condensed, the letter of the sheet itself · idea: the paper is on the table and gets filled in while you write · picture: the sheet that will come out of the printer */
+@font-face{font-family:"Barlow Condensed";font-weight:500;src:url(m.ttf);font-display:block}
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(s.ttf);font-display:block}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(b.ttf);font-display:block}
+*{box-sizing:border-box;margin:0}
+html{background:#111;-webkit-text-size-adjust:100%}
+body{font:500 21px/1.32 "Barlow Condensed",sans-serif;color:#111;background:var(--c)}
+a{color:inherit;text-underline-offset:.16em;text-decoration-thickness:2px}
+h1,h2,h3{font-weight:700;line-height:.94;letter-spacing:-.005em;text-wrap:balance}
+:focus-visible{outline:3px solid #111;outline-offset:3px}
+.arriba{display:block;width:max-content;font-weight:600;padding:18px 0}
+.mesa{max-width:1240px;margin:0 auto;padding:0 28px 72px;display:grid;grid-template-columns:minmax(330px,430px) minmax(0,1fr);gap:0 76px;align-items:start}
+h1{font-size:clamp(46px,5.6vw,76px)}
+.dice{margin:14px 0 22px;max-width:25em}
+form{display:grid;gap:15px}
+label,legend{font-weight:600;display:block;padding:0 0 4px}
+fieldset{border:0;padding:0;min-width:0}
+input,select,textarea{font:inherit;font-weight:600;color:#111;width:100%;min-width:0;background:#fff;border:2px solid #111;border-radius:0;padding:8px 11px;height:48px;-webkit-appearance:none;appearance:none}
+textarea{height:112px;line-height:1.3;resize:vertical;display:block}
+select{background:#fff linear-gradient(#111,#111) right 14px center/12px 3px no-repeat;padding-right:36px;cursor:pointer}
+::placeholder{color:#5f5f5f;opacity:1;font-weight:500}
+input:focus,select:focus,textarea:focus{outline:3px solid #111;outline-offset:0}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.uno{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:2px solid #111;background:#fff}
+.uno label{padding:0;position:relative}
+.uno input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer;padding:0}
+.uno span{display:grid;place-items:center;height:44px;padding:0 6px;text-align:center;line-height:1}
+.uno input:checked+span{background:#111;color:#fff}
+.uno input:focus-visible+span{outline:3px solid #111;outline-offset:3px}
+.paso{display:grid;grid-template-columns:48px 1fr 48px;border:2px solid #111;background:#fff}
+.paso input{border:0;height:44px;text-align:center;padding:0}
+.paso button,.ap button{font:700 26px/1 "Barlow Condensed";border:0;background:#fff;color:#111;cursor:pointer;height:44px;padding:0}
+.paso button:active,.ap button:active{background:var(--c)}
+.ap>div{display:grid;grid-template-columns:1fr 84px 44px;gap:0;margin:0 0 6px;border:2px solid #111;background:#fff}
+.ap input{border:0;height:42px}.ap input+input{border-left:2px solid #111;text-align:center;padding:0 4px}
+.ap .mas{font-size:21px;font-weight:600;background:none;text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:2px}
+.pueblo{position:relative}
+.salen{position:absolute;z-index:3;left:0;right:0;top:46px;background:#fff;border:2px solid #111;box-shadow:6px 6px 0 #111}
+.salen button{font:inherit;font-weight:600;display:flex;justify-content:space-between;gap:12px;align-items:baseline;width:100%;min-height:46px;padding:6px 11px;border:0;background:#fff;color:#111;text-align:left;cursor:pointer}
+.salen button+button{border-top:1px solid #111}
+.salen button:hover,.salen button:focus-visible{background:#111;color:#fff;outline:0}
+.salen small{font-size:18px;font-weight:500}
+.salen p{padding:10px 11px}
+.pasalo{margin:22px 0 0}
+.pasalo button{font:inherit;font-weight:600;background:none;border:0;padding:0;color:#111;text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:2px;cursor:pointer;text-align:left}
+.nota{font-size:18px;padding:5px 0 0}
+.hacer{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;padding:8px 0 0}
+.hacer button{font:700 25px/1 "Barlow Condensed";height:60px;border:2px solid #111;background:#111;color:#fff;cursor:pointer;padding:0 10px}
+.hacer button+button{background:transparent;color:#111}
+.hacer button:active{transform:translateY(2px)}
+.hacer button[disabled]{opacity:.6;cursor:default}
+[hidden]{display:none!important}
+.hoja{position:sticky;top:26px;margin:66px 0 0}
+.hoja svg{display:block;width:100%;height:auto}
+.papel{background:#fff;box-shadow:9px 9px 0 #111;transform:rotate(1.1deg);margin:0 auto}
+.papel.varias{box-shadow:7px 7px 0 -1px #fff,7px 7px 0 0 #111,14px 14px 0 -1px #fff,14px 14px 0 0 #111,23px 23px 0 #111}
+.pasar{display:flex;justify-content:center;align-items:center;gap:8px;margin:32px 0 0;font-weight:600}
+.pasar button{font:700 28px/1 "Barlow Condensed";width:48px;height:48px;border:0;background:none;cursor:pointer;color:#111}
+.ley{background:#fff}
+.ley>div{max-width:1240px;margin:0 auto;padding:60px 28px 64px;display:grid;grid-template-columns:repeat(3,1fr);gap:34px 44px}
+.ley h2{font-size:34px;margin:0 0 10px}
+.ley p+p{margin-top:.5em}
+.libro{grid-column:1/-1;font-weight:600;font-size:24px}
+.otras{display:grid;grid-template-columns:repeat(20,1fr)}
+.otras a{display:block;background:var(--c);padding:22px 24px 0;height:212px;overflow:hidden;text-decoration:none;position:relative}
+.otras h3{font-size:32px}
+.otras a{grid-column:span 5}
+.otras a:nth-child(-n+5){grid-column:span 4}
+.mini{display:block;background:#fff;box-shadow:6px 6px 0 #111;transform:rotate(1.1deg);width:86%;margin:14px auto 0;transition:transform .25s ease-out}
+.mini svg{display:block;width:100%;height:auto}
+.otras a:hover .mini,.otras a:focus-visible .mini{transform:rotate(0) translateY(-10px)}
+.otras a:focus-visible{outline-offset:-6px}
+footer{background:#111;color:#fff}
+footer div{max-width:1240px;margin:0 auto;padding:34px 28px 44px;display:grid;gap:8px;font-size:18px}
+footer a:focus-visible{outline-color:#fff}
+.portada{background:#fff}
+.portada header{max-width:1240px;margin:0 auto;padding:36px 28px 30px;display:grid;grid-template-columns:1.25fr 1fr;gap:20px 60px;align-items:end}
+.portada .otras a{grid-column:span 4;height:max(300px,calc(50vh - 108px));padding:22px 22px 0}
+.otras h2{font-size:33px}
+.otras p{font-size:20px;line-height:1.15;margin:7px 0 0;text-wrap:balance}
+#imprimir{display:none}
+@media (max-width:900px){
+ .mesa{display:block;padding:0 18px 54px}
+ .hoja{position:static;margin:40px 4px 0 0}
+ .ley>div{grid-template-columns:1fr;padding:44px 18px 48px;gap:30px}
+ .otras{grid-template-columns:1fr 1fr}.otras a,.otras a:nth-child(-n+5){grid-column:auto}.otras a:last-child:nth-child(odd){grid-column:1/-1}.otras a:last-child:nth-child(odd) .mini{width:46%}.otras a{padding:18px 16px 0;height:176px}.otras h3{font-size:27px}
+ .portada header{grid-template-columns:1fr;padding:22px 18px 20px;gap:10px}.portada h1{font-size:42px}
+ .portada .otras{display:block}.portada .otras a{height:auto;min-height:98px;padding:14px 118px 14px 18px}.portada .otras a .mini{position:absolute;right:20px;top:14px;margin:0;width:80px}.otras h2{font-size:28px}.otras a p{font-size:18px;margin:3px 0 0}
+ footer div{padding:30px 18px 40px}
+}
+@media (prefers-reduced-motion:reduce){.mini{transition:none}}
+@media print{
+ html,body{background:#fff}
+ body>*{display:none!important}
+ body>#imprimir{display:block!important}
+ #imprimir svg{display:block;width:var(--w);height:var(--h);break-after:page;break-inside:avoid}
+ #imprimir svg:last-child{break-after:auto}
+}

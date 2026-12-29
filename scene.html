@@ -1,0 +1,83 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>film</title>
+<link rel="stylesheet" href="src/estilo.css"><style>
+html,body{margin:0;background:#ff5b4d;overflow:hidden}
+#s{position:relative;width:1080px;height:1920px;overflow:hidden;background:#f6ead2;--c:#ff5b4d}
+#w{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+#w>*{position:absolute}
+.door{background:#ff5b4d;border:7px solid #111}
+#paper{left:0;top:0;width:842px;height:595px;transform-origin:50% 50%}
+#paper .sh{position:absolute;inset:0;background:#111}
+#paper .p{position:absolute;inset:0;background:#fff;overflow:hidden}
+#paper svg{position:absolute;inset:0;width:842px;height:595px;display:block}
+.cell{position:absolute;inset:0}
+#h0 svg,#h1 svg,#c0 svg,#c1 svg,#D svg{background:#fff}
+#band{position:absolute;left:-10px;top:-20px;width:1100px;height:760px;background:#ff5b4d;border-bottom:7px solid #111}
+.ui{position:absolute;left:0;top:0;width:360px;transform-origin:0 0;font:500 21px/1.32 "Barlow Condensed"}
+.ui .salen button.on{background:#111;color:#fff}
+.car{display:inline-block;width:2px;height:24px;background:#111;vertical-align:-4px;margin-left:1px}
+.in{font-weight:600;background:#fff;border:2px solid #111;padding:8px 11px;height:48px;white-space:pre}
+.in.t{height:88px;line-height:1.55;padding:6px 11px}
+#q{position:absolute;left:0;top:236px;width:1080px;text-align:center;font:700 144px/.95 "Barlow Condensed";letter-spacing:-.005em}
+#e{position:absolute;width:900px;text-align:center;font-family:"Barlow Condensed";font-weight:700}
+</style>
+<body><div id="s"><div id="w">
+<div id="wall" style="left:-900px;top:-2200px;width:2700px;height:4200px"></div>
+<div id="bowl" style="left:470px;top:-1172px;width:330px;height:170px"></div>
+<div id="fsh" style="left:-166px;top:-990px;width:1204px;height:3000px;background:#111;border-radius:64px"></div>
+<div id="up" class="door" style="left:-180px;top:-1008px;width:1204px;height:640px;border-radius:64px 64px 0 0"></div>
+<div id="low" class="door" style="left:-180px;top:-375px;width:1204px;height:3000px"></div>
+<div class="han" style="left:-128px;top:-486px;width:26px;height:84px;background:#fff;border:6px solid #111;border-radius:16px"></div>
+<div class="han" style="left:-128px;top:-290px;width:26px;height:330px;background:#fff;border:6px solid #111;border-radius:16px"></div>
+<div id="paper"><div class="sh"></div><div class="p"><div id="A"></div><div id="B"></div><div id="h0" class="cell"></div><div id="h1" class="cell"></div><div id="c0" class="cell"></div><div id="c1" class="cell"></div><div id="D"></div></div></div>
+<div id="t0" class="tom"></div><div id="t1" class="tom"></div>
+</div>
+<div id="band"></div>
+<div id="q">¿Tu calendario<br>de 2027 trae<br>los festivos<br>de tu pueblo?</div>
+<div id="u1" class="ui"><label>Tu pueblo o ciudad</label><div class="pueblo"><div class="in"><span id="ty"></span><i class="car"></i></div><div class="salen" id="li"><button class="on"><span>Buñol</span><small>Valencia</small></button></div><p class="nota" id="no">Fiestas locales: 25 de agosto y 26 de agosto.</p></div></div>
+<div id="u2" class="ui"><label>Cumpleaños, uno en cada línea</label><div class="in t"><span id="tb"></span><i class="car"></i></div></div>
+<div id="u3" class="ui"><div class="hacer"><button>Descargar PDF</button><button id="im">Imprimir</button></div></div>
+<div id="e"><div style="font-size:92px;line-height:1">¿Y el de tu pueblo?</div><div style="font-size:64px;line-height:1;margin:26px 0 8px;font-weight:600">Hazlo gratis en</div><div id="ad" style="font-size:112px;line-height:1.04;background:#111;color:#fff;padding:12px 0 20px">cesio.es/hojas/2027</div></div>
+</div>
+<script src="src/letra.js"></script><script src="src/papel.js"></script><script src="src/fiestas.js"></script><script src="src/hojas.js"></script>
+<script>
+const $=(i)=>document.getElementById(i), cl=(x)=>Math.min(1,Math.max(0,x)), s5=(x)=>{x=cl(x);return x*x*x*(x*(6*x-15)+10)}, rp=(t,a,b)=>s5((t-a)/(b-a)), mix=(a,b,k)=>a+(b-a)*k;
+const tomato=(q)=>`<svg viewBox="-60 -66 120 126" style="position:absolute;left:-60px;top:-66px;width:120px;height:126px;overflow:visible"><ellipse cx="7" cy="8" rx="52" ry="47" fill="#111"/><ellipse rx="52" ry="47" fill="#e3210f" stroke="#111" stroke-width="5"/><path d="M-36 -10a36 32 0 0 1 20 -21" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M0 -40L-26 -50L-13 -34L-24 -22L-4 -29L3 -14L9 -29L28 -24L16 -36L27 -50L6 -43L8 -60L-3 -60Z" fill="#2f9e44" stroke="#111" stroke-width="4" stroke-linejoin="round"/>${q?'<text y="32" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="58" fill="#fff">?</text>':''}</svg>`;
+let T,DUR,hit,typ,ready;
+const AUG=486.4,ROW=(d)=>78+15.5*(d-1),CELL=[[AUG,ROW(25)],[AUG,ROW(26)]],BC=[[AUG,ROW(18)],[551.9,ROW(14)]];
+const L1='Leo, 18 de agosto de 2020',L2='Carmen, 14 de septiembre de 1947',WR='Buñol';
+window.init=async(times,H)=>{ T=times; hit=H; DUR=T[4][1]+2.1;
+  const d=await(await fetch('src/pueblos.json')).json(), m=d.m.find((x)=>x[1]==='Buñol'), dd=[];for(let i=0;i<m[4].length;i+=2)dd.push([m[4][i],d.nom[m[4][i+1]]]);
+  const P={id:m[0],nombre:m[1],reg:d.reg[m[3]],dias:dd,zona:null,cole:null}, V={cumples:'',titulo:'',que:'a',cole:'n',tinta:'c',papel:'4'}, sv=(v)=>PAPEL.svg(HOJAS.H.calend.hacer(v)[0],'x');
+  const a=sv({...V,pueblo:null}),b=sv({...V,pueblo:P}),c=sv({...V,pueblo:P,cumples:L1+'\n'+L2}); $('A').innerHTML=a;$('B').innerHTML=b;$('h0').innerHTML=a;$('h1').innerHTML=a;$('c0').innerHTML=c;$('c1').innerHTML=c;$('D').innerHTML=c;
+  $('t0').innerHTML=$('t1').innerHTML=tomato(1);
+  let k='';for(let x=0;x<2700;x+=180)k+=`<path d="M${x} 0V4200"/>`;for(let y=0;y<4200;y+=180)k+=`<path d="M0 ${y}H2700"/>`; $('wall').innerHTML=`<svg width="2700" height="4200" style="background:#f6ead2"><g stroke="#e4d3b0" stroke-width="5">${k}</g></svg>`;
+  $('bowl').innerHTML=`<svg viewBox="0 0 330 170" style="overflow:visible;width:330px;height:170px"><g transform="translate(98 62)">${tomato(0).replace(/style="[^"]*"/,'x="-60" y="-66" width="120" height="126" overflow="visible"')}</g><g transform="translate(226 60)">${tomato(0).replace(/style="[^"]*"/,'x="-60" y="-66" width="120" height="126" overflow="visible"')}</g><g transform="translate(163 40)">${tomato(0).replace(/style="[^"]*"/,'x="-60" y="-66" width="120" height="126" overflow="visible"')}</g><path d="M10 76H320C314 134 270 166 214 166H116C60 166 16 134 10 76Z" fill="#6bc2f2" stroke="#111" stroke-width="7" stroke-linejoin="round"/></svg>`;
+  await document.fonts.load('700 20px "Barlow Condensed"');await document.fonts.load('600 20px "Barlow Condensed"');await document.fonts.load('500 20px "Barlow Condensed"');await document.fonts.ready; return DUR; };
+const ui=(e,on,off,t,x,y,z)=>{const k=rp(t,on,on+.5),o=rp(t,off,off+.4);e.style.transform=`translate(${x}px,${y+mix(70,0,k)-70*o}px) scale(${z})`;e.style.opacity=k*(1-o);e.style.visibility=k*(1-o)>0.001?'visible':'hidden'};
+window.seek=(t)=>{
+  const [t0,t1,t2,t3,t4]=T, pick=t1[0]+1.0, back=t3[0]+.55, home=back+1.9;
+  // camera: centre of the world and size; the size moves by its logarithm
+  const K=[[0,421,262,1.13],[pick-.15,421,250,1.19],[hit[0]-.25,519,438,7.2],[t2[0]-.45,519,444,7.6],[t2[0]+.55,551,322,6.9],[back,551,322,7.15],[home,421,-98,.8],[DUR,421,-98,.815]];
+  let i=0;while(i<K.length-2&&t>=K[i+1][0])i++; const a=K[i],b=K[i+1],lin=i===0||i===2||i===4||i===6,u=cl((t-a[0])/(b[0]-a[0])),k=lin?u:s5(u); const z=Math.exp(mix(Math.log(a[3]),Math.log(b[3]),k)); let kp=k; if(!lin&&Math.abs(a[3]-b[3])>1)kp=(1/z-1/a[3])/(1/b[3]-1/a[3]); if(lin)kp=k;
+  const cx=mix(a[1],b[1],kp),cy=mix(a[2],b[2],kp),SY=mix(1130,960,rp(t,back,home))+mix(0,70,rp(t,pick,hit[0]))*(1-rp(t,back,home)); $('w').style.transform=`translate(540px,${SY}px) scale(${z}) translate(${-cx}px,${-cy}px)`;
+  const pull=rp(t,back,back+.7); for(const e of document.querySelectorAll('.han,#fsh,#wall,#bowl'))e.style.opacity=pull; $('up').style.borderColor=$('low').style.borderColor=`rgba(17,17,17,${pull})`; $('s').style.background='#ff5b4d';
+  const lift=rp(t,back,back+.9)*(1-rp(t,home-.75,home-.1)); $('paper').style.transform=`rotate(${mix(1.1,0,rp(t,pick-.1,hit[0]-.3))-1.4*rp(t,back,home)}deg) scale(${mix(1,1.28,rp(t,back,home))+.05*lift})`; const bo=rp(t,back,back+.6); $('band').style.visibility=t>pick&&bo<1?'visible':'hidden'; $('band').style.borderColor=`rgba(17,17,17,${rp(t,pick+.2,pick+.6)})`; $('band').style.transform=`translateY(${-800*bo}px)`; const sh=9+22*lift; document.querySelector('.sh').style.transform=`translate(${sh}px,${sh}px)`;
+  $('B').style.opacity=rp(t,pick,pick+.5);
+  // what falls on the days
+  const box=(e,c,w)=>`inset(${c[1]}px ${842-c[0]-w}px ${595-c[1]-15.5}px ${c[0]}px)`;
+  [0,1].forEach((n)=>{const c=CELL[n],h=hit[n],r=mix(0,75,rp(t,h-.02,h+.45)); const e=$('h'+n); e.style.visibility=t<h+.45?'visible':'hidden'; e.style.clipPath=box(e,c,62.5); const g=`radial-gradient(circle at ${c[0]+31}px ${c[1]+7.7}px,transparent ${r}px,#000 ${r+.4}px)`; e.style.webkitMaskImage=e.style.maskImage=r>0?g:'none';
+    const o=$('t'+n); let x,y,s=.105,ro=0; const up=t1[0]-.6+n*.1; if(t<up+.7){const q=rp(t,up,up+.7),S=[[300,330],[560,380]][n]; x=S[0]+8*Math.sin(t*1.5+n);y=S[1]+7*Math.sin(t*2+n*2)-900*q;s=1.5;ro=6*Math.sin(t*1.3+n*2)}
+    else{ const f=.42,g=(t-(h-f))/f; s=.17; x=c[0]+33;y=c[1]+7.7; if(g<1){y-=150*(1-g*g)*(g<0?9:1);ro=-60*(1-g)} else {const v=t-h; x+=(n?46:-40)*v; y+=-58*v+230*v*v; ro=(n?150:-150)*v; } if(t>h+1.6)y=9999; }
+    const v=t-h,sq=v>0&&v<.16?.22*Math.sin(Math.PI*v/.16):0; const m=rp(t,home-.35+n*.18,home+.1+n*.18);
+    if(t>back){const X=[246,596][n]; x=X;y=n?-60:-52;s=.62*(1+.5*(1-m));ro=n?10:-10; o.innerHTML.includes('>?<')&&(o.innerHTML=tomato(0)); o.style.opacity=cl(m*2.5)} else {o.style.opacity=1; if(t<.01&&!o.innerHTML.includes('>?<'))o.innerHTML=tomato(1)}
+    o.style.transform=`translate(${x}px,${y}px) rotate(${ro}deg) scale(${s*(1+sq)},${s*(1-sq)})`;});
+  const w1=t2[0]+.05,w2=w1+(t2[1]-t2[0])*.42,e2=t2[1]-.25,bt=[w2-.12,e2+.05]; [0,1].forEach((n)=>{const r=rp(t,bt[n],bt[n]+.4);$('c'+n).style.visibility=r>0?'visible':'hidden';$('c'+n).style.clipPath=box(0,BC[n],62.5*r)}); $('D').style.visibility=t>back+.02?'visible':'hidden';
+  // the page
+  const qo=rp(t,t1[0]-.45,t1[0]-.05); $('q').style.opacity=1-qo; $('q').style.transform=`translateY(${-90*qo}px)`;
+  const U=(1080-360*2.6)/2; ui($('u1'),t1[0]-.2,t2[0]-.5,t,U,280,2.6); ui($('u2'),t2[0]-.25,t3[0]-.35,t,U,280,2.6); ui($('u3'),t3[0]-.1,99,t,U,330-800*rp(t,back,back+.6),2.6);
+  $('ty').textContent=WR.slice(0,Math.round(cl((t-t1[0]-.12)/.6)*WR.length)); const lk=t>=t1[0]+.42&&t<pick; $('li').style.visibility=lk?'inherit':'hidden'; $('no').style.opacity=rp(t,pick,pick+.3);
+  $('tb').textContent=L1.slice(0,Math.round(cl((t-w1)/(w2-w1-.15))*L1.length))+(t>w2?'\n'+L2.slice(0,Math.round(cl((t-w2)/(e2-w2))*L2.length)):''); document.querySelectorAll('.car').forEach((c)=>{c.style.visibility=Math.floor(t*2)%2?'hidden':'visible'});
+  const pr=t>back-.22&&t<back+.8; $('im').style.background=pr?'#111':'transparent';$('im').style.color=pr?'#fff':'#111';
+  const E=rp(t,home-.45,home+.05); $('e').style.opacity=E; $('e').style.left='90px'; $('e').style.top=262+40*(1-E)+'px';
+};
+</script></body></html>
