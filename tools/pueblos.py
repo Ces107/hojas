@@ -9,8 +9,6 @@ ABR = [(r'\bNosa Sra\. ?', 'Nosa Señora '), (r'(\bNtra\.?|\bN\.? ?ª\.?|\bNuest
 # the day «para todo el municipio» of the bulletins of León 144 and 207, read there one by one (and of Les Franqueses, from its council); and the one of a whole province
 COMUN = {'24001': '07-26', '24007': '09-08', '24029': '12-03', '24031': '05-15', '24049': '09-15', '24051': '05-15', '24061': '10-05', '24098': '12-04', '24107': '05-15', '24121': '05-14', '24130': '08-23', '24156': '05-15', '24159': '05-17', '24160': '05-14', '24167': '05-28', '24169': '12-07', '24189': '10-05', '24194': '11-15', '24202': '12-04', '24215': '05-15', '24218': '05-15', '24222': '10-05', '08086': '05-07'}
 TODA = {'Navarra': ('12-03', 'Día de Navarra'), 'Gipuzkoa': ('07-31', 'San Ignacio de Loyola'), 'Álava': ('04-28', 'San Prudencio')}
-# days printed in BOP León 144 that the list does not have (the first one as «primer lunes después del primer domingo de octubre»)
-FALTAN = {'24156': ('10-04', None), '24167': ('05-28', 'Corpus Christi'), '24169': ('12-07', 'Santa Bárbara')}
 def nom(s):
     s = re.sub(r'\s+', ' ', re.sub(r'\.(?=[A-Za-z])', '. ', (s or '').strip()))
     for x, y in ABR: s = re.sub(x, y, s, flags=re.I)
@@ -21,7 +19,7 @@ dias = lambda hs: [x for h in sorted(hs, key=lambda h: h['date']) for x in (doy(
 plano = lambda s: re.sub(r'[^a-z0-9]+', ' ', unicodedata.normalize('NFD', s.lower()).encode('ascii', 'ignore').decode()).strip()
 F = []; n = dict(completos=0, uno=0, nada=0, localidades=0, comun=0)
 for m in sorted(MU, key=lambda m: -m['pop']):
-    e = A['municipios'].get(m['ine']); hs = (e['holidays'] if e else []) + ([dict(date='2027-' + FALTAN[m['ine']][0], name=FALTAN[m['ine']][1])] if m['ine'] in FALTAN else []); z = m.get('island') or ('aran' if m['ine'] in ARAN else 0); s = SK.index(e['source']) if e else -1
+    e = A['municipios'].get(m['ine']); hs = (e['holidays'] if e else []); z = m.get('island') or ('aran' if m['ine'] in ARAN else 0); s = SK.index(e['source']) if e else -1
     if e and e['region'] != m['region']: raise SystemExit(m['name'])
     alt = sorted({plano(x) for x in [m['name'], m['name_es'], *m['aliases']]}); base = [PROV.index(m['province']), REG.index(m['region'])]
     F.append([m['ine'], m['name'], *base, dias(hs), s, ' / '.join(alt) if alt != [plano(m['name'])] else 0, z]); n['completos' if len(hs) >= 2 else 'uno' if hs else 'nada'] += 1
