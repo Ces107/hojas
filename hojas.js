@@ -101,5 +101,86 @@
       p.t(X0, y, 'Cuando una temperatura pasa del máximo', 'b', 12.5); const f = tabla(p, X0, y + 6, [['Día', 40], ['Aparato', 110, 'l'], ['Qué se ha hecho con la comida y con el aparato', 315, 'l'], ['Iniciales', 60]], Math.floor((AH - 24 - y - 21) / 17), 17, 15, { n: 'Pasa ' }); return f && [p];
     },
   };
+  // a row of lines to write on, one box in the PDF
+  const lineas = (p, x, y, w, n, h, nombre) => { p.f(nombre, x, y, w, h * n, '', 'l', 10, 1); for (let k = 1; k <= n; k++) { p.l(x, y + h * k, x + w, y + h * k, .4, .55); } return y + h * n; };
+  const cuadro = (p, x, y, s, texto, nombre, z = 10.5) => { p.l(x, y, x + s, y, .8, 0); p.l(x, y + s, x + s, y + s, .8, 0); p.l(x, y, x, y + s, .8, 0); p.l(x + s, y, x + s, y + s, .8, 0); p.f(nombre || texto, x, y, s, s, '', 'c', s * .7); return texto ? p.t(x + s + 4, y + s / 2 + z * .35, texto, 'm', z) : x + s; };
+  H.incid = {
+    archivo: 'libro de incidencias', campos: [{ k: 'lugar', q: 'Empresa, edificio o lugar', t: 'text', max: 60, ac: 'organization' }, { k: 'forma', q: 'Cómo son las hojas', t: 'uno', v: 'v', de: [['v', 'Varias incidencias'], ['u', 'Una por hoja']] }, { k: 'desde', q: 'Primera hoja', t: 'num', v: 1, min: 1, max: 99999 }, { k: 'cuantos', q: 'Cuántas hojas', t: 'paso', v: 20, min: 1, max: 60 }],
+    hacer(v) {
+      const S = [], fin = v.desde + v.cuantos - 1;
+      if (v.desde === 1) {
+        const p = new Hoja(AW, AH); p.t(X0 - 2, 118, 'Libro de incidencias', 'b', 66); if (v.lugar) { p.q(X0, 168, v.lugar, 's', 32, X1 - X0, 'l', 0, 14); } else { p.l(X0, 170, X1, 170, .8, .2); p.f('Lugar', X0, 142, X1 - X0, 26, '', 'l', 20); }
+        p.l(X0, 200, X1, 200, 1.1, 0); let y = 238; for (const [a, b] of [['Abierto el', 'Cerrado el'], ['Lo guarda', 'Teléfono']]) { dato(p, X0, X0 + 252, y, a); dato(p, X0 + 272, X1, y, b); y += 30; }
+        y += 16; p.t(X0, y, v.cuantos > 1 ? `Hojas numeradas de la 1 a la ${fin}` : 'Hoja numerada: 1', 'b', 20); y += 34; p.t(X0, y, 'A quién se avisa', 'b', 16); const t = tabla(p, X0, y + 8, [['Para qué', 200, 'l'], ['Nombre', 195, 'l'], ['Teléfono', 130]], 9, 27, 20, { n: 'Aviso ', hz: 11 }); p.t(t.xs[0] + 6, t.y0 + 18, 'Emergencias', 'm', 12); p.t(t.xs[2] + 65, t.y0 + 18, '112', 'b', 14, 'c'); p.c = p.c.filter((c) => !/ (0|2) 1$/.test(c[0])); S.push(p);
+      }
+      for (let i = 0; i < v.cuantos; i++) {
+        const p = new Hoja(AW, AH), W = X1 - X0; p.q(X0, 52, v.lugar || 'Incidencias', 'b', 24, 330, 'l', 0, 12); p.t(X1, 42, 'LIBRO DE INCIDENCIAS', 's', 12, 'r'); p.t(X1, 58, `hoja ${v.desde + i}`, 'b', 15, 'r');
+        if (v.forma === 'v') { tabla(p, X0, 72, [['Día', 46], ['Hora', 40], ['Qué ha pasado y dónde', 178, 'l'], ['Qué se ha hecho', 140, 'l'], ['Quién lo|apunta', 66], ['Resuelto|el día', 55]], 15, 47, 26, { hz: 10 }); }
+        else {
+          let y = 88; p.l(X0, 70, X1, 70, 1.1, 0); dato(p, X0, X0 + 150, y + 4, 'Día'); dato(p, X0 + 164, X0 + 290, y + 4, 'Hora'); dato(p, X0 + 304, X1, y + 4, 'Lugar'); y += 28; dato(p, X0, X0 + 290, y, 'Quién avisa'); dato(p, X0 + 304, X1, y, 'Teléfono'); y += 24;
+          for (const [t, n] of [['Qué ha pasado', 8], ['Personas o cosas afectadas', 3], ['Qué se ha hecho', 6], ['A quién se ha avisado, y a qué hora', 3], ['Qué queda pendiente', 3]]) { p.t(X0, y, t, 'b', 13); p.l(X0, y + 5, X1, y + 5, 1.1, 0); y = lineas(p, X0, y + 5, W, n, 20, t) + 21; }
+          y += 2; dato(p, X0, X0 + 200, y, 'Resuelto el día'); p.t(X0, 752, 'Firma de quien lo apunta', 's', 10.5); p.t(X0 + 275, 752, 'Firma de quien lo recibe', 's', 10.5); p.l(X0, 806, X0 + 250, 806, .5, .35); p.l(X0 + 275, 806, X1, 806, .5, .35);
+        }
+        S.push(p);
+      }
+      return S;
+    },
+  };
+  H.migrana = {
+    archivo: 'diario de migrañas', campos: [{ k: 'nombre', q: 'Nombre', t: 'text', max: 60, ac: 'name' }, { ...MESES, q: 'Primer mes' }, { k: 'meses', q: 'Cuántos meses', t: 'paso', v: 3, min: 1, max: 12 }, { k: 'regla', q: 'Columna para la regla', t: 'uno', v: 'n', de: [['n', 'No'], ['s', 'Sí']] }],
+    hacer(v) {
+      return Array.from({ length: v.meses }, (_, i) => {
+        const q = new Date(Date.UTC(v.a, v.m - 1 + i, 1)), a = q.getUTCFullYear(), m = q.getUTCMonth() + 1, N = dias(a, m), p = new Hoja(AW, AH), r = v.regla === 's'; let y = 56; p.t(X0, y, `${MES[m - 1]} ${a}`, 'b', 33); p.t(X1, y - 14, 'DIARIO DE MIGRAÑAS', 's', 12, 'r');
+        y += 24; dato(p, X0, X1, y, 'Nombre', v.nombre); y += 10; p.r(X0, y, X1 - X0, 19, .9); p.l(X0, y, X1, y, 1.1, 0); p.t(X0 + 58 + 57, y + 14, 'Cuándo ha dolido', 'b', 11.5, 'c'); y += 19;
+        const cols = [['Día', 58, '-'], ['mañana', 38], ['tarde', 38], ['noche', 38], ['Fuerza,|de 0 a 10', 48], ['Horas|que dura', 44], ['Qué he tomado|y cuánto', r ? 104 : 118, 'l'], ['¿Ha|aliviado?', 42], ...(r ? [['Regla', 34]] : []), ['Qué más he notado', r ? 81 : 101, 'l']];
+        const rh = 19.8, t = tabla(p, X0, y, cols, N, rh, 27, { hz: 10, gordas: [1, 4, 6, 8] }); columnaDias(p, t, a, m, 1, N, rh, [], { z: 12.5, gris: false }); y = t.y1 + 26;
+        dato(p, X0, X0 + 160, y, 'Días con dolor'); dato(p, X0 + 180, X1, y, 'Días en que he tomado algo para el dolor'); return p;
+      });
+    },
+  };
+  H.acta = {
+    archivo: 'acta de la junta', campos: [{ k: 'tipo', q: 'De quién es la junta', t: 'uno', v: 'c', de: [['c', 'Comunidad de vecinos'], ['a', 'Asociación']] }, { k: 'nombre', q: 'Nombre de la comunidad o asociación', t: 'text', max: 80, ac: 'off' }, { k: 'clase', q: 'Junta', t: 'uno', v: 'o', de: [['o', 'Ordinaria'], ['e', 'Extraordinaria']] }, { k: 'fecha', q: 'Día', t: 'text', max: 30 }, { k: 'sitio', q: 'Lugar', t: 'text', max: 60 }, { k: 'puntos', q: 'Orden del día, un punto en cada línea', t: 'lista', ph: 'Aprobar las cuentas de 2026\nArreglar el tejado\nRuegos y preguntas', nota: 'Cada punto sale con sitio para escribir lo que se decide y los votos.' }, { k: 'gente', q: 'Quiénes la forman, uno en cada línea', t: 'lista', ph: '1.º A, Ana López, 12,5\n1.º B, Marcos Vidal, 12,5', nota: 'En una comunidad: el piso, el nombre y la cuota, con comas. Puedes pegarlo de una hoja de cálculo.' }],
+    // as few pages as possible, and then as many lines as fit in them
+    hacer(v) { let m = null; for (let n = 4; n <= 9; n++) { const S = this.monta(v, n); if (!m || S.length <= m.length) { m = S; } else { break; } } return m; },
+    monta(v, LIN) {
+      const S = [], com = v.tipo === 'c', J = com ? 'junta' : 'asamblea', W = X1 - X0, FIN = AH - 52; let p, y;
+      const nueva = () => { p = new Hoja(AW, AH); S.push(p); if (S.length === 1) { y = 40; return; } p.q(X0, 44, `${v.nombre || (com ? 'Comunidad de propietarios' : 'Asociación')}${v.fecha ? ', ' + v.fecha : ''}`, 's', 12, 360, 'l', 0, 8); p.t(X1, 44, `ACTA DE LA ${J.toUpperCase()}`, 's', 12, 'r'); p.l(X0, 51, X1, 51, .8, 0); y = 70; };
+      const cabe = (h) => { if (y + h > FIN) { nueva(); } };
+      nueva(); p.t(X1, y + 8, `${J.toUpperCase()} ${v.clase === 'o' ? 'ORDINARIA' : 'EXTRAORDINARIA'}`, 's', 12, 'r'); p.t(X0, y + 24, `Acta de la ${J}`, 'b', 34); y += 50; dato(p, X0, X1, y, com ? 'Comunidad' : 'Asociación', v.nombre); y += 22;
+      dato(p, X0, X0 + 170, y, 'Día', v.fecha); dato(p, X0 + 184, X1, y, 'Lugar', v.sitio); y += 22; dato(p, X0, X0 + 170, y, 'Empieza a las'); let a = p.t(X0 + 184, y, 'En', 'm', 10.5) + 8; a = cuadro(p, a, y - 9, 11, 'primera convocatoria', 'Primera convocatoria') + 12; cuadro(p, a, y - 9, 11, 'segunda convocatoria', 'Segunda convocatoria'); y += 22; dato(p, X0, X1, y, `Convoca la ${J}`); y += 22; dato(p, X0, X0 + 255, y, 'Preside'); dato(p, X0 + 270, X1, y, 'Hace de secretario'); y += 26;
+      // who they are: flat, name and share. The share is the number at the end
+      const G = varias(v.gente).slice(0, 200).map((s) => { let c = ''; const k = s.match(/^(.*?)[,;\t ]+(\d{1,3}(?:[.,]\d+)?)\s*%?$/); if (com && k && (/[,;\t]/.test(k[1]) || /[.,%]/.test(s.slice(k[1].length)))) { s = k[1]; c = k[2].replace('.', ','); } const q = com ? s.match(/^([^,;\t]+)[,;\t]\s*(.+)$/) : null; return q ? [q[1].trim(), q[2].trim(), c] : ['', s.trim(), c]; }), cu = G.filter((g) => g[2]).map((g) => +g[2].replace(',', '.')), blanco = !G.length; while (blanco && G.length < 10) { G.push(['', '', '']); }
+      const cols = com ? [['Piso', 60, 'l'], ['Propietario', 190, 'l'], ['Cuota %', 50], ['Está', 40], ['Lo representa', 185, 'l']] : [['Nombre', 270, 'l'], ['Está', 45], ['Lo representa', 210, 'l']]; let k = 0;
+      while (k < G.length) {
+        cabe(90); if (!k) { p.t(X0, y + 4, 'Quién ha venido', 'b', 14); y += 11; } const n = Math.min(G.length - k, Math.floor((FIN - y - 18) / 18)), t = tabla(p, X0, y, cols, n, 18, 17, { hz: 10, n: `Lista ${k} ` });
+        const quita = new Set(); for (let i = 0; i < n; i++) { const g = com ? G[k + i] : [G[k + i][1]], b = t.y0 + 18 * i + 13; g.forEach((s, c) => { if (s) { if (c === 2) { p.t(t.xs[c + 1] - 8, b, s, 'm', 11, 'r'); } else { p.q(t.xs[c] + 4, b, s, 'm', 11, cols[c][1] - 7); } quita.add(` ${c} ${i + 1}`); } }); } p.c = p.c.filter((c) => !c[0].startsWith(`Lista ${k} `) || ![...quita].some((s) => c[0].endsWith(s))); k += n; y = t.y1 + 18;
+      }
+      cabe(30); const suma = Math.round(cu.reduce((s, x) => s + x, 0) * 1000) / 1000 ; a = p.t(X0, y, 'Están o los representan', 's', 11) + 5; p.l(a, y + 2, a + 34, y + 2, .5, .35); p.f('Cuántos están', a, y - 11, 34, 13); a = p.t(a + 38, y, com ? 'propietarios, que suman' : 'personas', 'm', 11) + 5; if (com) { p.l(a, y + 2, a + 40, y + 2, .5, .35); p.f('Cuánto suman', a, y - 11, 40, 13); p.t(a + 43, y, '% de las cuotas', 'm', 11); if (cu.length) { p.t(X1, y, `Todas las cuotas de la lista suman ${String(suma).replace('.', ',')} %`, 'm', 10, 'r', .15); } } y += 24;
+      let P = varias(v.puntos).slice(0, 40).map((s) => s.replace(/^\d+\s*[.)ºª-]+\s*/, '')); if (!P.length) { P = ['', '', '', '']; } if (!P.some((s) => /ruegos|preguntas/i.test(s))) { P.push('Ruegos y preguntas'); }
+      P.forEach((s, i) => {
+        const libre = /ruegos|preguntas/i.test(s), n = libre ? LIN - 1 : LIN; cabe(26 + n * 18 + (libre ? 12 : 42)); p.r(X0, y, W, 20, .9); p.l(X0, y, X1, y, 1.1, 0); const x = p.t(X0 + 5, y + 14.5, `${i + 1}.`, 'b', 13) + 5; if (s) { p.q(x, y + 14.5, s, 'b', 13, W - 40); } else { p.f(`Punto ${i + 1}`, x, y + 2, W - 40, 17, '', 'l', 11); }
+        y = lineas(p, X0, y + 20, W, n, 18, `Qué se decide ${i + 1}`) + 16; if (!libre) { let b = X0; for (const t of ['A favor', 'En contra', 'No votan']) { b = p.t(b, y, t, 's', 10.5) + 4; p.l(b, y + 2, b + 24, y + 2, .5, .35); p.f(`${t} ${i + 1}`, b, y - 11, 24, 13); b += 27; if (com) { b = p.t(b, y, 'con', 'm', 10) + 3; p.l(b, y + 2, b + 30, y + 2, .5, .35); p.f(`${t} cuota ${i + 1}`, b, y - 11, 30, 13); b = p.t(b + 32, y, '%', 'm', 10); } b += 13; } b = X1 - 106; b = p.t(b, y, 'Aprobado', 's', 10.5) + 6; b = cuadro(p, b, y - 9, 11, 'sí', `Aprobado sí ${i + 1}`) + 8; cuadro(p, b, y - 9, 11, 'no', `Aprobado no ${i + 1}`); y += 16; } else { y -= 2; }
+      });
+      cabe(98); y += 6; dato(p, X0, X0 + 190, y, `La ${J} termina a las`); dato(p, X0 + 204, X0 + 420, y, 'El acta se cierra el día'); y += 22; [[`Firma de quien preside`, X0], ['Firma de quien hace de secretario', X0 + 275]].forEach(([t, b]) => { p.t(b, y, t, 's', 10.5); p.l(b, y + 50, b + (b === X0 ? 250 : X1 - X0 - 275), y + 50, .5, .35); });
+      S.forEach((q, i) => { q.t(AW / 2, AH - 22, `Hoja ${i + 1} de ${S.length}`, 'm', 10, 'c', .15); }); return S;
+    },
+  };
+  const euros = (n) => { const [a, b] = n.toFixed(2).split('.'); return a.replace(/\B(?=(\d{3})+$)/g, '.') + (b === '00' ? '' : ',' + b) + ' €'; };
+  // the weekly amounts: they always add up to the exact sum asked for
+  const reparto = (T, n, como) => { const u = T >= 4 * n ? 1 : T >= 2 * n ? .5 : .1, w = Array.from({ length: n }, (_, i) => como === 'i' ? 1 : i + 1 + n / 6), s = w.reduce((a, b) => a + b, 0), A = []; let c = 0, h = 0; for (const x of w) { c += x; const r = Math.round(T * c / s / u); A.push(Math.round((r - h) * u * 100) / 100); h = r; } return A.sort((a, b) => como === 'i' ? b - a : a - b); };
+  H.ahorro = {
+    archivo: 'reto de ahorro', campos: [{ k: 'para', q: 'Para qué ahorras', t: 'text', max: 40 }, { k: 'total', q: 'Cuántos euros', t: 'num', v: 1000, min: 20, max: 99999 }, { k: 'n', q: 'Cuántas semanas', t: 'paso', v: 52, min: 4, max: 52 }, { ...MESES, q: 'Empieza en' }, { k: 'como', q: 'Cuánto cada semana', t: 'uno', v: 'i', de: [['i', 'Igual'], ['c', 'De menos a más'], ['l', 'En cualquier orden']] }],
+    hacer(v) {
+      const p = new Hoja(AW, AH), n = v.n, A = reparto(v.total, n, v.como), d0 = new Date(Date.UTC(v.a, v.m - 1, 1)); while (d0.getUTCDay() !== 1) { d0.setUTCDate(d0.getUTCDate() + 1); } const dia = (i) => new Date(d0.getTime() + i * 6048e5), txt = (d) => `${d.getUTCDate()} de ${MES[d.getUTCMonth()].toLowerCase()}`, f = v.como !== 'l', u = dia(n - 1);
+      p.t(X1, 42, 'RETO DE AHORRO', 's', 12, 'r'); p.t(X0, 74, euros(v.total), 'b', 52); const x = X0 + ancho(euros(v.total), 'b', 52) + 14; if (v.para) { p.q(x, 74, 'para ' + v.para, 's', 26, X1 - x, 'l', 0, 11); }
+      p.t(X0, 100, f ? `${n} semanas, del lunes ${txt(d0)} de ${d0.getUTCFullYear()} al lunes ${txt(u)} de ${u.getUTCFullYear()}` : `${n} semanas. Cada semana eliges la casilla que puedas`, 'm', 13);
+      const c = n > 20 ? 4 : n > 10 ? 3 : 2, R = Math.ceil(n / c), y0 = 116, w = (X1 - X0) / c, h = Math.min(62, (AH - 50 - y0) / R), porCol = R; let van = 0;
+      A.forEach((e, i) => {
+        van += e; const q = f ? Math.floor(i / porCol) : i % c, r = f ? i % porCol : Math.floor(i / c), x1 = X0 + q * w, y = y0 + r * h, s = Math.min(26, h - 18); p.l(x1 + (q ? 8 : 0), y, x1 + w - (q < c - 1 ? 0 : 0), y, r ? .4 : 1.1, r ? .55 : 0); const b = x1 + (q ? 8 : 0); cuadro(p, b, y + (h - s) / 2, s, '', `Semana ${i + 1}`);
+        p.t(b + s + 8, y + h / 2 + (f ? 1 : 6), euros(e), 'b', 17); if (f) { const d = dia(i); p.t(b + s + 8, y + h / 2 + 13, `${d.getUTCDate()} ${MES[d.getUTCMonth()].slice(0, 3).toLowerCase()}, llevas ${euros(Math.round(van * 100) / 100)}`, 'm', 9.6, 'l', .1); }
+      });
+      p.t(X0, AH - 26, f ? 'Cada lunes aparta la cantidad y marca su casilla.' : 'Aparta la cantidad y marca su casilla. No importa el orden: al marcarlas todas llegas al total.', 'm', 11, 'l', .1); return [p];
+    },
+  };
   window.HOJAS = { H, MES, dias, fiestas };
 })();

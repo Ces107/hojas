@@ -30,7 +30,7 @@
     paso: (c, id) => { const i = el('input', { id, type: 'text', inputMode: 'numeric', value: c.v, maxLength: 2, autocomplete: 'off' }), pon = (n) => { V[c.k] = Math.max(c.min, Math.min(c.max, n)); cambia(); }, b = (t, d, a) => el('button', { type: 'button', textContent: t, ariaLabel: `${a}: ${c.q.toLowerCase()}`, onclick: () => { pon(V[c.k] + d); i.value = V[c.k]; } }); i.oninput = () => { i.value = i.value.replace(/\D/g, ''); if (i.value) { pon(+i.value); } }; i.onblur = () => { i.value = V[c.k]; }; return el('div', { className: 'paso' }, b('−', -1, 'Uno menos'), i, b('+', 1, 'Uno más')); },
     mes: (c, id) => { const s = el('select', { id }, ...QUE.map(([a, m], i) => el('option', { value: i, textContent: `${MES[m - 1]} ${a}` }))); s.value = MAR; if (toca < 0) { s.value = QUE.length - 1; } s.onchange = () => { [V.a, V.m] = QUE[s.value]; cambia(); }; return s; },
     com: (c, id) => { const s = el('select', { id }, el('option', { value: '', textContent: 'Solo nacionales' }), ...window.COMUNIDADES.map(([k, n]) => el('option', { value: k, textContent: n }))); s.onchange = () => { V[c.k] = s.value; cambia(); }; return s; },
-    lista: (c, id) => { const t = el('textarea', { id, spellcheck: false, autocomplete: 'off', placeholder: 'Ana López\nMarcos Vidal' }); t.oninput = () => { V[c.k] = t.value; cambia(); }; return t; },
+    lista: (c, id) => { const t = el('textarea', { id, spellcheck: false, autocomplete: 'off', placeholder: c.ph || 'Ana López\nMarcos Vidal' }); t.oninput = () => { V[c.k] = t.value; cambia(); }; return t; },
     uno: (c, id) => el('div', { className: 'uno' }, ...c.de.map(([v, n], j) => el('label', {}, el('input', { type: 'radio', name: id, checked: v === c.v, onchange: () => { V[c.k] = v; cambia(); } }), el('span', { textContent: n })))),
     aparatos: (c, id) => {
       const caja = el('div', { className: 'ap' }), L = V[c.k];
@@ -46,7 +46,7 @@
 
   // ---- the file and the printer
   const fallo = (s) => { $('fallo').textContent = s; $('fallo').hidden = !s; };
-  async function fichero() { return new File([await pdf(T.hacer(V), titulo(), RAIZ)], `${titulo().toLowerCase().replace(/ /g, '-')}.pdf`, { type: 'application/pdf' }); }
+  async function fichero() { return new File([await pdf(T.hacer(V), titulo(), RAIZ)], `${titulo().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ /g, '-')}.pdf`, { type: 'application/pdf' }); }
   $('bajar').onclick = async () => { const b = $('bajar'); b.disabled = true; fallo(''); try { const f = await fichero(), u = URL.createObjectURL(f), a = el('a', { href: u, download: f.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); tell('print'); } catch (e) { fallo('No se ha podido hacer el PDF. Mira si tienes conexión y vuelve a pulsar.'); } b.disabled = false; };
   const prepara = () => { const P = T.hacer(V), a = P[0].w > P[0].h; $('imprimir').innerHTML = P.map((p) => svg(p, '')).join(''); $('imprimir').style.cssText = a ? '--w:297mm;--h:209.5mm' : '--w:210mm;--h:296.5mm'; $('folio').textContent = `@page{size:A4 ${a ? 'landscape' : 'portrait'};margin:0}`; };
   addEventListener('beforeprint', () => { if (hojas.length) { prepara(); } }); addEventListener('afterprint', () => { $('imprimir').textContent = ''; });
