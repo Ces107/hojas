@@ -88,6 +88,8 @@ writeFileSync(new URL('404.html', R), `<!doctype html>
 ${losetas(TODAS, '/hojas/', 'h2', 1)}</main>
 ${pie}<div id="imprimir"></div>${guion('/hojas/')}</body></html>
 `);
+// the short address of the film
+mkdirSync(new URL('2027/', R), { recursive: true }); writeFileSync(new URL('2027/index.html', R), `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calendario 2027 para imprimir</title><link rel="canonical" href="${URLB}calendario-2027/"><script>location.replace('../calendario-2027/'+location.search+location.hash)</script><meta http-equiv="refresh" content="0;url=../calendario-2027/"></head><body><a href="../calendario-2027/">Calendario 2027 para imprimir</a></body></html>\n`);
 writeFileSync(new URL('sitemap.xml', R), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...S.map((p) => p.slug + '/')].map((d) => `<url><loc>${URLB}${d}</loc><lastmod>${HOY}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(new URL('icono.svg', R), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#ffd21f"/><path d="M18 12h34v46H18z" fill="#111"/><path d="M12 6h34v46H12z" fill="#fff" stroke="#111" stroke-width="3"/><path d="M19 17h20" stroke="#111" stroke-width="6"/><path d="M19 28h20M19 36h20M19 44h20" stroke="#111" stroke-width="2.5"/></svg>\n`);
 writeFileSync(new URL('.nojekyll', R), '');

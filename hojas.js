@@ -195,7 +195,7 @@
   // what falls on each day of the year: h holidays, c birthdays, e no school
   function dias27(v) {
     const X = Array.from({ length: 366 }, () => ({ h: [], c: [], e: false })), P = v.pueblo, pon = (i, n) => { n = LLANO[n] || n; if (!X[i].h.includes(n)) { X[i].h.push(n); } };
-    for (let m = 1; m <= 12; m++) { for (const [d, n] of fiestas(ANO, m, P ? P.reg : '')) { pon(doy(m, d), n); } } if (P) { if (P.zona) { pon(P.zona[0], P.zona[1]); if (P.zona[2]) { X[P.zona[2]].h = []; } } for (const [i, n] of P.dias) { if (!X[i].h.length) { pon(i, n || 'Fiesta local'); } } if (v.cole === 's' && P.cole) { for (const [a, b] of P.cole) { for (let i = a; i <= b; i++) { X[i].e = true; } } } }
+    for (let m = 1; m <= 12; m++) { for (const [d, n] of fiestas(ANO, m, P ? P.reg : '')) { pon(doy(m, d), n); } } if (P) { if (P.zona) { pon(P.zona[0], P.zona[1]); if (P.zona[2]) { X[P.zona[2]].h = []; } } for (const [i, n] of P.dias) { if (n || !X[i].h.length) { pon(i, n || 'Fiesta local'); } } if (v.cole === 's' && P.cole) { for (const [a, b] of P.cole) { for (let i = a; i <= b; i++) { X[i].e = true; } } } }
     for (const s of varias(v.cumples)) { const c = cumple(s); if (c) { X[doy(c.m, Math.min(c.d, dias(ANO, c.m)))].c.push(c.n + (c.a ? ' ' + c.a : '')); } } return X;
   }
   const parte2 = (s, f, z, w) => { if (ancho(s, f, z) <= w) { return [s]; } const q = s.split(' '); let a = ''; while (q.length && ancho((a + ' ' + q[0]).trim(), f, z) <= w) { a = (a + ' ' + q.shift()).trim(); } return a ? [a, q.join(' ')] : [s]; };
