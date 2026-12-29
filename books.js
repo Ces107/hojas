@@ -1,2 +1,2 @@
-// The books on sale in amazon.es, by sheet. Empty = not on sale yet, and nothing is shown.
-window.BOOKS = { parte: '', jornada: '', tension: '', cuentas: '', frio: '', incid: '', acta: '', migrana: '', ahorro: '' };
+// The books on sale in amazon.es, by sheet: '' = not on sale yet, and nothing is shown; 'ASIN' = the line written in tools/build.mjs; ['ASIN', 'line'] = this line.
+window.BOOKS = { parte: '', jornada: '', tension: '', cuentas: ['B0HR1MPM4P', '¿Son las cuentas de tu casa? «Presupuesto familiar 2027», en libro'], frio: '', incid: '', acta: '', migrana: '', ahorro: ['B0HR1MPM4P', 'Las cuentas de la casa, mes a mes: «Presupuesto familiar 2027», en libro'], calend: ['B0HQ8FVGZS', 'Una página para cada semana: «Agenda semanal 2027 con festivos de España», en libro'] };

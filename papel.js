@@ -17,10 +17,12 @@
     q(x, y, s, f, z, w, al, g, min = 6) { s = limpio(s); while (z > min && ancho(s, f, z) > w) { z -= .25; } if (ancho(s, f, z) > w) { while (s && ancho(s + '…', f, z) > w) { s = s.slice(0, -1); } s = s.trimEnd() + '…'; } return this.t(x, y, s, f, z, al, g); }
     l(x, y, x2, y2, w = .5, g = .45) { this.o.push(['l', x, y, x2, y2, w, g]); }
     r(x, y, w, h, g) { this.o.push(['r', x, y, w, h, g]); }
+    // the same sheet k times bigger (A3 is A4 by the square root of 2)
+    escala(k) { this.w = r2(this.w * k); this.h = r2(this.h * k); const N = { t: [1, 2, 5], l: [1, 2, 3, 4, 5], r: [1, 2, 3, 4] }; this.o.forEach((a) => N[a[0]].forEach((i) => { a[i] = +(a[i] * k).toFixed(3); })); this.c.forEach((a) => [1, 2, 3, 4, 7].forEach((i) => { a[i] = +(a[i] * k).toFixed(2); })); return this; }
     // a place to type in the PDF
     f(n, x, y, w, h, v = '', al = 'c', z = 9, m = 0) { this.c.push([n, x, y, w, h, v, al, z, m]); }
   }
-  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), gris = (g) => { const v = Math.round(g * 255); return `rgb(${v},${v},${v})`; };
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), gris = (g) => { const [a, b, c] = (Array.isArray(g) ? g : [g, g, g]).map((x) => Math.round(x * 255)); return `rgb(${a},${b},${c})`; };
   const PESO = { b: 700, s: 600, m: 500 }, ANCLA = { l: 'start', c: 'middle', r: 'end' };
   function svg(p, nombre) {
     let s = '';
@@ -32,6 +34,7 @@
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${p.w} ${p.h}" font-family="Barlow Condensed" role="img" aria-label="${esc(nombre)}">${s}</svg>`;
   }
   // ---- the file
+  const tinta = (g, op) => Array.isArray(g) ? g.map(r2).join(' ') + (op === 'g' ? ' rg' : ' RG') : `${r2(g)} ${op}`;
   const ltn = (s) => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) { u[i] = s.charCodeAt(i); } return u; };
   const cad = (s) => '(' + bytes(s).map((b) => b === 40 || b === 41 || b === 92 ? '\\' + String.fromCharCode(b) : String.fromCharCode(b)).join('') + ')';
   const u16 = (s) => { let o = '<FEFF'; for (let i = 0; i < s.length; i++) { o += s.charCodeAt(i).toString(16).padStart(4, '0'); } return o + '>'; };
@@ -51,9 +54,9 @@
     for (const [i, p] of hojas.entries()) {
       let s = ''; const y = (v) => r2(p.h - v);
       for (const a of p.o) {
-        if (a[0] === 'r') { s += `${r2(a[5])} g ${r2(a[1])} ${y(a[2] + a[4])} ${r2(a[3])} ${r2(a[4])} re f\n`; }
-        else if (a[0] === 'l') { s += `${r2(a[6])} G ${a[5]} w ${r2(a[1])} ${y(a[2])} m ${r2(a[3])} ${y(a[4])} l S\n`; }
-        else { const w = a[6] === 'l' ? 0 : ancho(a[3], a[4], a[5]) * (a[6] === 'c' ? .5 : 1); s += `${r2(a[7])} g BT /${a[4]} ${r2(a[5])} Tf ${r2(a[1] - w)} ${y(a[2])} Td ${cad(a[3])} Tj ET\n`; }
+        if (a[0] === 'r') { s += `${tinta(a[5], 'g')} ${r2(a[1])} ${y(a[2] + a[4])} ${r2(a[3])} ${r2(a[4])} re f\n`; }
+        else if (a[0] === 'l') { s += `${tinta(a[6], 'G')} ${a[5]} w ${r2(a[1])} ${y(a[2])} m ${r2(a[3])} ${y(a[4])} l S\n`; }
+        else { const w = a[6] === 'l' ? 0 : ancho(a[3], a[4], a[5]) * (a[6] === 'c' ? .5 : 1); s += `${tinta(a[7], 'g')} BT /${a[4]} ${r2(a[5])} Tf ${r2(a[1] - w)} ${y(a[2])} Td ${cad(a[3])} Tj ET\n`; }
       }
       const con = await flujo(ltn(s)), pg = hueco(), an = p.c.map(([n, x, yy, w, h, v, al, z, m]) => {
         const id = `${p.par === undefined ? i + 1 : 'par ' + p.par} ${n}`.replace(/\./g, ''), k = pon(''), g = GRUPO.get(id) || GRUPO.set(id, { k: [], tx: `/FT/Tx/T${cad(id)}/DA(/Helv ${z} Tf 0 g)/Q ${{ l: 0, c: 1, r: 2 }[al]}${m ? '/Ff 4096' : ''}${v ? `/V${u16(v)}` : ''}` }).get(id);

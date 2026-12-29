@@ -34,6 +34,15 @@ input:focus,select:focus,textarea:focus{outline:3px solid #111;outline-offset:0}
 .ap>div{display:grid;grid-template-columns:1fr 84px 44px;gap:0;margin:0 0 6px;border:2px solid #111;background:#fff}
 .ap input{border:0;height:42px}.ap input+input{border-left:2px solid #111;text-align:center;padding:0 4px}
 .ap .mas{font-size:21px;font-weight:600;background:none;text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:2px}
+.pueblo{position:relative}
+.salen{position:absolute;z-index:3;left:0;right:0;top:46px;background:#fff;border:2px solid #111;box-shadow:6px 6px 0 #111}
+.salen button{font:inherit;font-weight:600;display:flex;justify-content:space-between;gap:12px;align-items:baseline;width:100%;min-height:46px;padding:6px 11px;border:0;background:#fff;color:#111;text-align:left;cursor:pointer}
+.salen button+button{border-top:1px solid #111}
+.salen button:hover,.salen button:focus-visible{background:#111;color:#fff;outline:0}
+.salen small{font-size:18px;font-weight:500}
+.salen p{padding:10px 11px}
+.pasalo{margin:22px 0 0}
+.pasalo button{font:inherit;font-weight:600;background:none;border:0;padding:0;color:#111;text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:2px;cursor:pointer;text-align:left}
 .nota{font-size:18px;padding:5px 0 0}
 .hacer{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;padding:8px 0 0}
 .hacer button{font:700 25px/1 "Barlow Condensed";height:60px;border:2px solid #111;background:#111;color:#fff;cursor:pointer;padding:0 10px}
@@ -52,9 +61,11 @@ input:focus,select:focus,textarea:focus{outline:3px solid #111;outline-offset:0}
 .ley h2{font-size:34px;margin:0 0 10px}
 .ley p+p{margin-top:.5em}
 .libro{grid-column:1/-1;font-weight:600;font-size:24px}
-.otras{display:grid;grid-template-columns:repeat(var(--n),1fr)}
+.otras{display:grid;grid-template-columns:repeat(20,1fr)}
 .otras a{display:block;background:var(--c);padding:22px 24px 0;height:212px;overflow:hidden;text-decoration:none;position:relative}
 .otras h3{font-size:32px}
+.otras a{grid-column:span 5}
+.otras a:nth-child(-n+5){grid-column:span 4}
 .mini{display:block;background:#fff;box-shadow:6px 6px 0 #111;transform:rotate(1.1deg);width:86%;margin:14px auto 0;transition:transform .25s ease-out}
 .mini svg{display:block;width:100%;height:auto}
 .otras a:hover .mini,.otras a:focus-visible .mini{transform:rotate(0) translateY(-10px)}
@@ -64,9 +75,7 @@ footer div{max-width:1240px;margin:0 auto;padding:34px 28px 44px;display:grid;ga
 footer a:focus-visible{outline-color:#fff}
 .portada{background:#fff}
 .portada header{max-width:1240px;margin:0 auto;padding:36px 28px 30px;display:grid;grid-template-columns:1.25fr 1fr;gap:20px 60px;align-items:end}
-.portada .otras{grid-template-columns:repeat(20,1fr)}
-.portada .otras a{grid-column:span 5;height:max(300px,calc(50vh - 108px));padding:22px 22px 0}
-.portada .otras a:nth-child(-n+5){grid-column:span 4}
+.portada .otras a{grid-column:span 4;height:max(300px,calc(50vh - 108px));padding:22px 22px 0}
 .otras h2{font-size:33px}
 .otras p{font-size:20px;line-height:1.15;margin:7px 0 0;text-wrap:balance}
 #imprimir{display:none}
@@ -74,7 +83,7 @@ footer a:focus-visible{outline-color:#fff}
  .mesa{display:block;padding:0 18px 54px}
  .hoja{position:static;margin:40px 4px 0 0}
  .ley>div{grid-template-columns:1fr;padding:44px 18px 48px;gap:30px}
- .otras{grid-template-columns:1fr 1fr}.otras a{padding:18px 16px 0;height:176px}.otras h3{font-size:27px}
+ .otras{grid-template-columns:1fr 1fr}.otras a,.otras a:nth-child(-n+5){grid-column:auto}.otras a:last-child:nth-child(odd){grid-column:1/-1}.otras a:last-child:nth-child(odd) .mini{width:46%}.otras a{padding:18px 16px 0;height:176px}.otras h3{font-size:27px}
  .portada header{grid-template-columns:1fr;padding:22px 18px 20px;gap:10px}.portada h1{font-size:42px}
  .portada .otras{display:block}.portada .otras a{height:auto;min-height:98px;padding:14px 118px 14px 18px}.portada .otras a .mini{position:absolute;right:20px;top:14px;margin:0;width:80px}.otras h2{font-size:28px}.otras a p{font-size:18px;margin:3px 0 0}
  footer div{padding:30px 18px 40px}

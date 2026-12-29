@@ -182,5 +182,60 @@
       p.t(X0, AH - 26, f ? 'Cada lunes aparta la cantidad y marca su casilla.' : 'Aparta la cantidad y marca su casilla. No importa el orden: al marcarlas todas llegas al total.', 'm', 11, 'l', .1); return [p];
     },
   };
+  // ---- the calendar of 2027: every day has its line, and what falls on it is written in it
+  const ANO = 2027, D1 = Date.UTC(ANO, 0, 1), doy = (m, d) => Math.round((Date.UTC(ANO, m - 1, d) - D1) / 864e5) + 1, LETRA7 = 'DLMXJVS', LARGO = 'lunes martes miércoles jueves viernes sábado domingo'.split(' ');
+  const LLANO = { 'Epifanía del Señor': 'Reyes', 'Natividad del Señor': 'Navidad', 'Día de la Constitución Española': 'Constitución', 'Inmaculada Concepción': 'Inmaculada', 'Fiesta Nacional de España': 'Fiesta Nacional', 'Lunes siguiente a la Asunción de la Virgen': 'Por la Asunción', 'Fiesta del Trabajo': 'Día del Trabajo', 'Día de las Instituciones de Cantabria': 'Día de Cantabria' };
+  const NOMMES = {}; 'ene feb mar abr may jun jul ago sep oct nov dic'.split(' ').forEach((s, i) => { NOMMES[s] = i + 1; }); NOMMES.set = 9;
+  // "Ana, 12 de marzo de 1985" · "Ana 12/3/85" · "Ana, 12-3": name, day, month and, if it is there, the year
+  const cumple = (s) => {
+    const k = s.match(/^(.*?)[\s,;:]+(\d{1,2})\s*(?:de\s+|[\/.\- ]\s*)([a-zñáéíóú]{3,}|\d{1,2})\.?(?:\s*(?:del?\s+|[\/.\-, ]\s*)(\d{4}|\d{2}))?$/i); if (!k || !k[1].trim()) { return null; }
+    const m = /\d/.test(k[3]) ? +k[3] : NOMMES[k[3].toLowerCase().slice(0, 3)], d = +k[2]; let a = k[4] ? +k[4] : 0; if (k[4] && k[4].length === 2) { a += a > 27 ? 1900 : 2000; } if (!m || m > 12 || !d || d > new Date(Date.UTC(2028, m, 0)).getUTCDate() || a > ANO || a && a < 1900) { return null; }
+    return { n: k[1].trim(), m, d, a: a && a < ANO ? ANO - a : 0 };
+  };
+  // what falls on each day of the year: h holidays, c birthdays, e no school
+  function dias27(v) {
+    const X = Array.from({ length: 366 }, () => ({ h: [], c: [], e: false })), P = v.pueblo, pon = (i, n) => { n = LLANO[n] || n; if (!X[i].h.includes(n)) { X[i].h.push(n); } };
+    for (let m = 1; m <= 12; m++) { for (const [d, n] of fiestas(ANO, m, P ? P.reg : '')) { pon(doy(m, d), n); } } if (P) { if (P.zona) { pon(P.zona[0], P.zona[1]); if (P.zona[2]) { X[P.zona[2]].h = []; } } for (const [i, n] of P.dias) { if (!X[i].h.length) { pon(i, n || 'Fiesta local'); } } if (v.cole === 's' && P.cole) { for (const [a, b] of P.cole) { for (let i = a; i <= b; i++) { X[i].e = true; } } } }
+    for (const s of varias(v.cumples)) { const c = cumple(s); if (c) { X[doy(c.m, Math.min(c.d, dias(ANO, c.m)))].c.push(c.n + (c.a ? ' ' + c.a : '')); } } return X;
+  }
+  const parte2 = (s, f, z, w) => { if (ancho(s, f, z) <= w) { return [s]; } const q = s.split(' '); let a = ''; while (q.length && ancho((a + ' ' + q[0]).trim(), f, z) <= w) { a = (a + ' ' + q.shift()).trim(); } return a ? [a, q.join(' ')] : [s]; };
+  const falta = (v) => v.pueblo ? Math.max(0, 2 - v.pueblo.dias.length) : 0;
+  function colores(v) { const c = v.tinta === 'c'; return { rojo: c ? [.78, .1, .07] : 0, fiesta: c ? [1, .85, .82] : null, finde: c ? .945 : null, cumple: c ? [1, .9, .45] : null, cole: c ? [.16, .5, .86] : .45, c }; }
+  function clave(p, x, y, v, K) { // the key, from right to left
+    const T = []; if (varias(v.cumples).some(cumple)) { T.push(['cumple', 'cumpleaños, con los años que cumple']); } if (v.cole === 's' && v.pueblo && v.pueblo.cole) { T.push(['cole', `sin colegio en primaria${v.pueblo.cole[v.pueblo.cole.length - 1][1] === 243 ? ', hasta agosto' : ', hasta junio'}`]); } T.push(['fiesta', 'festivo']);
+    for (const [k, t] of T) { x -= ancho(t, 'm', 9.5); p.t(x, y, t, 'm', 9.5, 'l', .1); x -= 14; if (k === 'cole') { p.r(x + 5, y - 8, 2.4, 10, K.cole); } else if (K.c) { p.r(x, y - 8, 10, 10, K[k]); } else if (k === 'fiesta') { marco(p, x, y - 8, 10, 10); } else { p.t(x + 5, y, 'A', 'b', 9.5, 'c'); } x -= 14; }
+  }
+  const marco = (p, x, y, w, h) => { p.l(x, y, x + w, y, .9, 0); p.l(x, y + h, x + w, y + h, .9, 0); p.l(x, y, x, y + h, .9, 0); p.l(x + w, y, x + w, y + h, .9, 0); };
+  const pieCal = (p, x, x1, y, v) => { const P = v.pueblo, f = falta(v); if (f) { let a = p.t(x, y, f === 2 ? `Escribe aquí las dos fiestas locales de ${P.nombre}:` : `Escribe aquí la otra fiesta local de ${P.nombre}:`, 's', 9.5) + 6; for (let i = 0; i < f; i++) { p.l(a, y + 2, a + 90, y + 2, .5, .35); p.f(`Fiesta local ${i + 1}`, a, y - 10, 90, 12, '', 'l', 9); a += 100; } } else { p.q(x, y, P ? `Festivos de España, de tu comunidad y de ${P.nombre}.` : 'Festivos de toda España. Faltan los de tu comunidad y los de tu pueblo.', 'm', 9.5, x1 - x, 'l', .1); } };
+  function anual(v, X, K) {
+    const p = new Hoja(AH, AW), x0 = 28, x1 = AH - 28, w = (x1 - x0) / 12, y0 = 78, h = 15.5; let a = p.t(x0, 50, String(ANO), 'b', 44) + 14; const n = v.titulo || (v.pueblo ? v.pueblo.nombre : ''); if (n) { p.q(a, 50, n, 's', 27, 420, 'l', 0, 13); } clave(p, x1, 50, v, K);
+    for (let m = 1; m <= 12; m++) {
+      const x = x0 + w * (m - 1), N = dias(ANO, m); p.t(x + 3, y0 - 5, MES[m - 1], 'b', 12.5); p.l(x, y0, x + w - 3, y0, 1.1, 0);
+      for (let d = 1; d <= N; d++) {
+        const q = X[doy(m, d)], y = y0 + h * (d - 1), s = semana(ANO, m, d), f = q.h.length > 0, W = w - 3, fin = s === 0 || s === 6, b = y + h / 2 + 3.4; if (f && K.fiesta) { p.r(x, y + .3, W, h - .6, K.fiesta); } else if (fin && K.finde) { p.r(x, y + .3, W, h - .6, K.finde); } if (q.c.length && K.cumple) { p.r(x + 19, y + 1, W - 20, h - 2, K.cumple); }
+        if (f && !K.c) { marco(p, x + .6, y + 1.4, 17.4, h - 2.8); } p.t(x + 11.6, b, d, f || fin ? 'b' : 's', 9.6, 'r', f ? K.rojo : 0); p.t(x + 13, b, LETRA7[s], 'm', 6.6, 'l', f ? K.rojo : .3); if (q.e) { p.r(x + W - 2.2, y, 2.2, h, K.cole); }
+        const W2 = W - 23, breve = (s) => { const L = parte2(s, 's', 6.2, W2); return L.length > 1 && ancho(L[1], 's', 5.4) > W2 ? s.replace(/^(Día|Fiesta|Aniversario) (de las |de la |de los |del |de )/, '') : s; }, H1 = q.h.map(breve), cabe = (s) => { const L = parte2(s, 'b', 6.2, W2); return L.length === 1 ? ancho(s, 'b', 5) <= W2 : ancho(L[1], 'b', 5.4) <= W2; },
+          t = q.c.length ? [[...q.c, ...H1], q.c, q.c.map((s) => s.replace(/^(\S+).*?( \d+)?$/, '$1$2'))].map((a) => a.join(', ')).find((s, i) => i === 2 || cabe(s)) : H1.join(', '); if (t) { const F = q.c.length ? 'b' : 's', L = parte2(t, F, 7.4, W2); if (L.length === 1) { p.t(x + 20.5, y + h / 2 + 2.6, t, F, 7.4); } else { const M = parte2(t, F, 6.2, W2); if (M.length === 1) { p.q(x + 20.5, y + h / 2 + 2.2, M[0], F, 6.2, W2, 'l', 0, 5); } else { p.q(x + 20.5, y + 6.6, M[0], F, 6.2, W2, 'l', 0, 5.4); p.q(x + 20.5, y + 12.9, M[1], F, 6.2, W2, 'l', 0, 5.4); } } } else { p.f(`${d} de ${MES[m - 1]}`, x + 19, y, W - 22, h, '', 'l', 7); }
+        p.l(x, y + h, x + W, y + h, .35, .6);
+      }
+    }
+    pieCal(p, x0, x1, 575, v); return p;
+  }
+  function mensual(v, X, K, m) {
+    const p = new Hoja(AH, AW), x0 = 34, x1 = AH - 34, w = (x1 - x0) / 7, N = dias(ANO, m), hueco = (semana(ANO, m, 1) + 6) % 7, R = Math.ceil((hueco + N) / 7), y0 = 86, h = (556 - y0) / R; let a = p.t(x0, 54, MES[m - 1], 'b', 46) + 12; a = p.t(a, 54, ANO, 'm', 30) + 16; const n = v.titulo || (v.pueblo ? v.pueblo.nombre : ''); if (n) { p.q(a, 54, n, 's', 20, 330, 'l', 0, 11); } clave(p, x1, 54, v, K);
+    LARGO.forEach((s, i) => p.t(x0 + w * i + 4, y0 - 6, s, 's', 12.5, 'l', i > 4 && K.c ? .25 : 0)); 
+    for (let d = 1; d <= N; d++) {
+      const c = hueco + d - 1, x = x0 + w * (c % 7), y = y0 + h * Math.floor(c / 7), q = X[doy(m, d)], f = q.h.length > 0, fin = c % 7 > 4; if (f && K.fiesta) { p.r(x, y, w, h, K.fiesta); } else if (fin && K.finde) { p.r(x, y, w, h, K.finde); } let z = p.t(x + 5, y + 19, d, 'b', 19, 'l', f ? K.rojo : 0) + 6; if (f && !K.c) { marco(p, x + 2, y + 3, z - x - 5, 20); } if (q.e) { p.r(x + w - 4, y + 1, 3, h - 2, K.cole); }
+      let b = y + 13; const pone = (s, F, g) => { const L = parte2(s, F, 10.5, x + w - z - 7); if (L.length === 1) { p.q(z, b, s, F, 10.5, x + w - z - 7, 'l', g, 7); b += 11.5; } else { p.q(z, b, L[0], F, 10.5, x + w - z - 7, 'l', g, 7); p.q(z, b + 11, L[1], F, 10.5, x + w - z - 7, 'l', g, 7); b += 22.5; } }; q.h.forEach((s) => pone(s, 's', K.rojo)); b = Math.max(b, y + 13); for (const s of q.c) { b += 2; if (K.cumple) { p.r(z - 2, b - 9.5, Math.min(ancho(s, 'b', 10.5) + 4, x + w - z - 3), 12.5, K.cumple); } p.q(z, b, s, 'b', 10.5, x + w - z - 7, 'l', 0, 7); b += 12; }
+      const ya = Math.max(y + 24, b - 4); p.f(`${d} de ${MES[m - 1]}`, x + 2, ya, w - 7, y + h - ya - 1, '', 'l', 9, 1);
+    }
+    for (let r = 0; r <= R; r++) { const i0 = r === 0 ? hueco : 0, i1 = r === R ? (hueco + N - 1) % 7 + 1 : 7; p.l(x0 + (r === 0 ? w * i0 : 0), y0 + h * r, x0 + w * (r === R ? i1 : 7), y0 + h * r, r === 0 ? 1.1 : .6, r === 0 ? 0 : .4); if (r === 0 && hueco) { p.l(x0, y0, x0 + w * hueco, y0, 1.1, 0); } }
+    for (let i = 0; i <= 7; i++) { const r0 = i < hueco ? 1 : 0, fin = (hueco + N - 1) % 7 + 1, r1 = i > fin ? R - 1 : R; p.l(x0 + w * i, y0 + h * r0, x0 + w * i, y0 + h * r1, .6, .4); }
+    pieCal(p, x0, x1, 575, v); return p;
+  }
+  H.calend = {
+    archivo: 'calendario 2027', cumple, campos: [{ k: 'pueblo', q: 'Tu pueblo o ciudad', t: 'pueblo' }, { k: 'cumples', q: 'Cumpleaños, uno en cada línea', t: 'lista', ph: 'Ana, 12 de marzo de 1985\nLuis, 3/7', nota: 'Con el año de nacimiento sale también cuántos cumple.' }, { k: 'titulo', q: 'Nombre arriba, si quieres', t: 'text', max: 40, ph: 'Familia Vidal' }, { k: 'que', q: 'Qué imprimes', t: 'uno', v: 'a', de: [['a', 'Todo el año'], ['m', '12 meses'], ['t', 'Las dos cosas']] }, { k: 'cole', q: 'Vacaciones del colegio', t: 'uno', v: 'n', de: [['n', 'No'], ['s', 'Sí']], nota: 'Las de primaria de tu comunidad en este curso. Tu colegio puede añadir otros días.' }, { k: 'tinta', q: 'Tinta', t: 'uno', v: 'c', de: [['c', 'En color'], ['n', 'Negro, gasta poca']] }, { k: 'papel', q: 'Papel', t: 'uno', v: '4', de: [['4', 'A4'], ['3', 'A3, el doble']] }],
+    hacer(v) { const X = dias27(v), K = colores(v), S = []; if (v.que !== 'm') { S.push(anual(v, X, K)); } if (v.que !== 'a') { for (let m = 1; m <= 12; m++) { S.push(mensual(v, X, K, m)); } } return v.papel === '3' ? S.map((p) => p.escala(Math.SQRT2)) : S; },
+  };
   window.HOJAS = { H, MES, dias, fiestas };
 })();
