@@ -26,6 +26,10 @@ def voice():
     def tick(): z=u(.03); return sg.sosfilt(sg.butter(2,(1500,4200),"band",fs=R,output="sos"),r.normal(size=len(z)))*np.exp(-z/.005)
     def slide(d): z=u(d); return sg.sosfilt(sg.butter(2,(500,2200),"band",fs=R,output="sos"),r.normal(size=len(z)))*np.sin(np.pi*z/d)**2
     for h in hit: add(h,plop(),.8)
+    for n in (0,1):
+        for k in range(4):
+            h=.25+n*.43+.86*(k+.72)
+            if h<T[1][0]-.6: add(h,plop(210,.12),.22)   # the tomatoes that look for their day
     a=T[1][0]+.12; [add(a+.12*k,tick(),.5) for k in range(5)]; a=T[2][0]+.05; L=T[2][1]-.1-a; [add(a+L*k/27,tick(),.35) for k in range(27)]
     back=T[3][0]+.55; add(back-.2,tick(),1.2); add(back,slide(1.8),.16); add(back+1.85,plop(260,.12),.5); add(back+2.03,plop(260,.12),.5)
     w=np.stack([v,v],1); w*=10**((-15-lufs(w))/20); w=w+np.stack([y,y],1)*.16
